@@ -6,6 +6,31 @@ import Image from "next/image";
 import { getBookingHistory } from "@/lib/bookingHistory";
 import type { BookingSummary } from "@/types";
 
+function parseYmdToUTC(dateStr: string): number | null {
+  // Expecting "YYYY-MM-DD" (from <input type="date" />).
+  const parts = dateStr.split("-");
+  if (parts.length !== 3) return null;
+  const [yStr, mStr, dStr] = parts;
+  const y = Number.parseInt(yStr, 10);
+  const m = Number.parseInt(mStr, 10);
+  const d = Number.parseInt(dStr, 10);
+  if (!Number.isFinite(y) || !Number.isFinite(m) || !Number.isFinite(d)) return null;
+  // Use UTC to avoid DST-related day shifts.
+  return Date.UTC(y, m - 1, d);
+}
+
+function formatEuro(amount: number): string {
+  try {
+    return new Intl.NumberFormat("en-IE", {
+      style: "currency",
+      currency: "EUR",
+      maximumFractionDigits: 0,
+    }).format(amount);
+  } catch {
+    return `€${amount}`;
+  }
+}
+
 function StarRating({ rating }: { rating: number }) {
   const full = Math.floor(rating);
   const hasHalf = rating % 1 >= 0.5;
@@ -21,6 +46,14 @@ function StarRating({ rating }: { rating: number }) {
 
 function BookingCard({ booking }: { booking: BookingSummary }) {
   const { hotel, searchParams, guestName, guestEmail, confirmationId } = booking;
+  const checkInUTC = parseYmdToUTC(searchParams.checkIn);
+  const checkOutUTC = parseYmdToUTC(searchParams.checkOut);
+  const nights =
+    checkInUTC !== null && checkOutUTC !== null
+      ? Math.max(0, Math.round((checkOutUTC - checkInUTC) / (1000 * 60 * 60 * 24)))
+      : 0;
+  const totalPrice = hotel.pricePerNight * nights * searchParams.rooms;
+
   return (
     <article className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
       <div className="flex gap-4">
@@ -50,8 +83,16 @@ function BookingCard({ booking }: { booking: BookingSummary }) {
               <dd>{searchParams.checkOut}</dd>
             </div>
             <div className="flex gap-2">
-              <dt className="font-medium">Guests:</dt>
-              <dd>{searchParams.guests}</dd>
+              <dt className="font-medium">Adults:</dt>
+              <dd>{searchParams.adults}</dd>
+            </div>
+            <div className="flex gap-2">
+              <dt className="font-medium">Children:</dt>
+              <dd>{searchParams.children}</dd>
+            </div>
+            <div className="flex gap-2">
+              <dt className="font-medium">Rooms:</dt>
+              <dd>{searchParams.rooms}</dd>
             </div>
             <div className="flex gap-2">
               <dt className="font-medium">Booked by:</dt>
@@ -64,6 +105,10 @@ function BookingCard({ booking }: { booking: BookingSummary }) {
           <p className="mt-1 text-sm font-semibold text-gray-900">
             €{hotel.pricePerNight}{" "}
             <span className="font-normal text-gray-500">/ night</span>
+          </p>
+          <p className="mt-1 text-sm text-gray-600">
+            Total for stay:{" "}
+            <span className="font-semibold text-gray-900">{formatEuro(totalPrice)}</span>
           </p>
         </div>
       </div>

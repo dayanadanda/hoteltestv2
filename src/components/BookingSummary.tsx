@@ -55,8 +55,16 @@ export function BookingSummary({ hotel, searchParams }: BookingSummaryProps) {
               <dd>{searchParams.checkOut}</dd>
             </div>
             <div className="flex gap-2">
-              <dt className="font-medium">Guests:</dt>
-              <dd>{searchParams.guests}</dd>
+              <dt className="font-medium">Adults:</dt>
+              <dd>{searchParams.adults}</dd>
+            </div>
+            <div className="flex gap-2">
+              <dt className="font-medium">Children:</dt>
+              <dd>{searchParams.children}</dd>
+            </div>
+            <div className="flex gap-2">
+              <dt className="font-medium">Rooms:</dt>
+              <dd>{searchParams.rooms}</dd>
             </div>
           </dl>
         </div>

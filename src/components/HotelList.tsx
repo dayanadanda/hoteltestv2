@@ -28,11 +28,17 @@ function getSearchParamsFromURL(
   const destination = searchParams.get("destination");
   const checkIn = searchParams.get("checkIn");
   const checkOut = searchParams.get("checkOut");
-  const guests = searchParams.get("guests");
-  if (!destination || !checkIn || !checkOut || !guests) return null;
-  const guestsNum = parseInt(guests, 10);
-  if (isNaN(guestsNum) || guestsNum < 1) return null;
-  return { destination, checkIn, checkOut, guests: guestsNum };
+  const adults = searchParams.get("adults");
+  const children = searchParams.get("children");
+  const rooms = searchParams.get("rooms");
+  if (!destination || !checkIn || !checkOut || !adults || !children || !rooms) return null;
+  const adultsNum = parseInt(adults, 10);
+  const childrenNum = parseInt(children, 10);
+  const roomsNum = parseInt(rooms, 10);
+  if (isNaN(adultsNum) || adultsNum < 1) return null;
+  if (isNaN(childrenNum) || childrenNum < 0) return null;
+  if (isNaN(roomsNum) || roomsNum < 1) return null;
+  return { destination, checkIn, checkOut, adults: adultsNum, children: childrenNum, rooms: roomsNum };
 }
 
 function parseOptionalPositiveInt(value: string | null): number | null {

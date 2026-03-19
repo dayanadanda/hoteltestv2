@@ -35,18 +35,29 @@ function ResultsContent() {
   const destination = searchParams.get("destination");
   const checkIn = searchParams.get("checkIn");
   const checkOut = searchParams.get("checkOut");
-  const guests = searchParams.get("guests");
+  const adults = searchParams.get("adults");
+  const children = searchParams.get("children");
+  const rooms = searchParams.get("rooms");
   const sort = searchParams.get("sort");
   const minPrice = searchParams.get("minPrice");
   const maxPrice = searchParams.get("maxPrice");
   const minRating = searchParams.get("minRating");
-  const hasParams = Boolean(destination && checkIn && checkOut && guests);
+  const hasParams = Boolean(destination && checkIn && checkOut && adults && children && rooms);
 
   const hasValidQuery = useMemo(() => {
-    if (!destination || !checkIn || !checkOut || !guests) return false;
-    const guestsNum = Number.parseInt(guests, 10);
-    return Number.isFinite(guestsNum) && guestsNum >= 1;
-  }, [destination, checkIn, checkOut, guests]);
+    if (!destination || !checkIn || !checkOut || !adults || !children || !rooms) return false;
+    const adultsNum = Number.parseInt(adults, 10);
+    const childrenNum = Number.parseInt(children, 10);
+    const roomsNum = Number.parseInt(rooms, 10);
+    return (
+      Number.isFinite(adultsNum) &&
+      adultsNum >= 1 &&
+      Number.isFinite(childrenNum) &&
+      childrenNum >= 0 &&
+      Number.isFinite(roomsNum) &&
+      roomsNum >= 1
+    );
+  }, [destination, checkIn, checkOut, adults, children, rooms]);
 
   const [isLoading, setIsLoading] = useState(false);
 
@@ -57,7 +68,7 @@ function ResultsContent() {
     setIsLoading(true);
     const t = window.setTimeout(() => setIsLoading(false), 350);
     return () => window.clearTimeout(t);
-  }, [hasValidQuery, destination, checkIn, checkOut, guests, sort, minPrice, maxPrice, minRating]);
+  }, [hasValidQuery, destination, checkIn, checkOut, adults, children, rooms, sort, minPrice, maxPrice, minRating]);
 
   return (
     <div className="py-8">

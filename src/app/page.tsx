@@ -7,7 +7,7 @@ export default function SearchPage() {
         Hotel Search & Booking
       </h1>
       <p className="mb-8 text-gray-600">
-        Enter your destination, dates, and number of guests to find available hotels.
+        Enter your destination, dates, and party details to find available hotels.
       </p>
       <SearchForm />
     </div>

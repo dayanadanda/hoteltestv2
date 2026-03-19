@@ -13,14 +13,18 @@ export interface SearchFormErrors {
   destination?: string;
   checkIn?: string;
   checkOut?: string;
-  guests?: string;
+  adults?: string;
+  children?: string;
+  rooms?: string;
 }
 
 export function validateSearchForm(
   destination: string,
   checkIn: string,
   checkOut: string,
-  guests: number
+  adults: number,
+  children: number,
+  rooms: number
 ): SearchFormErrors {
   const errors: SearchFormErrors = {};
   const today = getTodayDateString();
@@ -38,8 +42,14 @@ export function validateSearchForm(
   } else if (checkIn && checkOut && checkOut <= checkIn) {
     errors.checkOut = "Check-out must be after check-in";
   }
-  if (guests < 1 || !Number.isInteger(guests)) {
-    errors.guests = "Guests must be at least 1";
+  if (adults < 1 || !Number.isInteger(adults)) {
+    errors.adults = "Adults must be at least 1";
+  }
+  if (children < 0 || !Number.isInteger(children)) {
+    errors.children = "Children must be 0 or more";
+  }
+  if (rooms < 1 || !Number.isInteger(rooms)) {
+    errors.rooms = "Rooms must be at least 1";
   }
   return errors;
 }

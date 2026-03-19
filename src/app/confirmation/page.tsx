@@ -81,7 +81,7 @@ export default function ConfirmationPage() {
     checkInUTC !== null && checkOutUTC !== null
       ? Math.max(0, Math.round((checkOutUTC - checkInUTC) / (1000 * 60 * 60 * 24)))
       : 0;
-  const totalPrice = hotel.pricePerNight * nights;
+  const totalPrice = hotel.pricePerNight * nights * searchParams.rooms;
 
   return (
     <div className="py-8">
@@ -130,8 +130,16 @@ export default function ConfirmationPage() {
                 <dd className="font-medium text-gray-900">{nights}</dd>
               </div>
               <div className="flex justify-between">
-                <dt className="text-gray-500">Guests</dt>
-                <dd className="font-medium text-gray-900">{searchParams.guests}</dd>
+                <dt className="text-gray-500">Adults</dt>
+                <dd className="font-medium text-gray-900">{searchParams.adults}</dd>
+              </div>
+              <div className="flex justify-between">
+                <dt className="text-gray-500">Children</dt>
+                <dd className="font-medium text-gray-900">{searchParams.children}</dd>
+              </div>
+              <div className="flex justify-between">
+                <dt className="text-gray-500">Rooms</dt>
+                <dd className="font-medium text-gray-900">{searchParams.rooms}</dd>
               </div>
             </dl>
 

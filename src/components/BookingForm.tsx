@@ -94,7 +94,9 @@ export function BookingForm({ hotel, searchParams }: BookingFormProps) {
     destination: searchParams.destination,
     checkIn: searchParams.checkIn,
     checkOut: searchParams.checkOut,
-    guests: String(searchParams.guests),
+    adults: String(searchParams.adults),
+    children: String(searchParams.children),
+    rooms: String(searchParams.rooms),
   });
 
   return (

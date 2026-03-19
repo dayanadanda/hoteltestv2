@@ -4,7 +4,7 @@ import { Header } from "@/components/Header";
 
 export const metadata: Metadata = {
   title: "Hotel Search & Booking",
-  description: "Search and book hotels by destination, dates, and guests.",
+  description: "Search and book hotels by destination, dates, and party details.",
 };
 
 export default function RootLayout({

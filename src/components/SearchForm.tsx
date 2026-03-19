@@ -12,16 +12,22 @@ export function SearchForm() {
   const [destination, setDestination] = useState("");
   const [checkIn, setCheckIn] = useState("");
   const [checkOut, setCheckOut] = useState("");
-  const [guests, setGuests] = useState(1);
+  const [adults, setAdults] = useState(1);
+  const [children, setChildren] = useState(0);
+  const [rooms, setRooms] = useState(1);
   const [errors, setErrors] = useState<SearchFormErrors>({});
   const [isSearching, setIsSearching] = useState(false);
 
-  const MIN_GUESTS = 1;
-  const MAX_GUESTS = 20;
+  const MIN_ADULTS = 1;
+  const MAX_ADULTS = 20;
+  const MIN_CHILDREN = 0;
+  const MAX_CHILDREN = 20;
+  const MIN_ROOMS = 1;
+  const MAX_ROOMS = 10;
 
-  const clampGuests = (value: number): number => {
-    if (!Number.isFinite(value)) return MIN_GUESTS;
-    return Math.min(MAX_GUESTS, Math.max(MIN_GUESTS, Math.trunc(value)));
+  const clampInt = (value: number, min: number, max: number): number => {
+    if (!Number.isFinite(value)) return min;
+    return Math.min(max, Math.max(min, Math.trunc(value)));
   };
 
   const handleSubmit = useCallback(
@@ -32,7 +38,9 @@ export function SearchForm() {
         destination,
         checkIn,
         checkOut,
-        guests
+        adults,
+        children,
+        rooms
       );
       if (Object.keys(formErrors).length > 0) {
         setErrors(formErrors);
@@ -50,12 +58,14 @@ export function SearchForm() {
         destination: destination.trim(),
         checkIn,
         checkOut,
-        guests: String(guests),
+        adults: String(adults),
+        children: String(children),
+        rooms: String(rooms),
       });
 
       router.push(`/results?${params.toString()}`);
     },
-    [destination, checkIn, checkOut, guests, isSearching, router]
+    [destination, checkIn, checkOut, adults, children, rooms, isSearching, router]
   );
 
   return (
@@ -137,50 +147,151 @@ export function SearchForm() {
           </div>
         </div>
         <div>
-          <label htmlFor="guests" className="mb-1 block text-sm font-medium text-gray-700">
-            Guests
-          </label>
-          <div className="flex items-stretch gap-2">
-            <button
-              type="button"
-              onClick={() => setGuests((g) => clampGuests(g - 1))}
-              disabled={isSearching || guests <= MIN_GUESTS}
-              aria-label="Decrease guests"
-              className="flex w-11 items-center justify-center rounded-md border border-gray-300 bg-white px-2 py-2 text-gray-700 hover:bg-gray-50 disabled:opacity-50"
-            >
-              −
-            </button>
-            <input
-              id="guests"
-              inputMode="numeric"
-              type="number"
-              min={MIN_GUESTS}
-              max={MAX_GUESTS}
-              step={1}
-              value={guests}
-              onChange={(e) => {
-                const nextRaw = Number.parseInt(e.target.value, 10);
-                setGuests(Number.isNaN(nextRaw) ? MIN_GUESTS : clampGuests(nextRaw));
-              }}
-              className="w-full rounded-md border border-gray-300 px-3 py-2 text-center text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-              aria-invalid={Boolean(errors.guests)}
-              aria-describedby={errors.guests ? "guests-error" : undefined}
-            />
-            <button
-              type="button"
-              onClick={() => setGuests((g) => clampGuests(g + 1))}
-              disabled={isSearching || guests >= MAX_GUESTS}
-              aria-label="Increase guests"
-              className="flex w-11 items-center justify-center rounded-md border border-gray-300 bg-white px-2 py-2 text-gray-700 hover:bg-gray-50 disabled:opacity-50"
-            >
-              +
-            </button>
+          <div className="mb-1 block text-sm font-medium text-gray-700">
+            Party details
           </div>
-          {errors.guests && (
-            <p id="guests-error" className="mt-1 text-sm text-red-600" role="alert">
-              {errors.guests}
-            </p>
-          )}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div>
+              <label htmlFor="adults" className="mb-1 block text-sm font-medium text-gray-700">
+                Adults
+              </label>
+              <div className="flex items-stretch gap-2">
+                <button
+                  type="button"
+                  onClick={() => setAdults((a) => clampInt(a - 1, MIN_ADULTS, MAX_ADULTS))}
+                  disabled={isSearching || adults <= MIN_ADULTS}
+                  aria-label="Decrease adults"
+                  className="flex w-11 items-center justify-center rounded-md border border-gray-300 bg-white px-2 py-2 text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+                >
+                  −
+                </button>
+                <input
+                  id="adults"
+                  inputMode="numeric"
+                  type="number"
+                  min={MIN_ADULTS}
+                  max={MAX_ADULTS}
+                  step={1}
+                  value={adults}
+                  onChange={(e) => {
+                    const nextRaw = Number.parseInt(e.target.value, 10);
+                    setAdults(Number.isNaN(nextRaw) ? MIN_ADULTS : clampInt(nextRaw, MIN_ADULTS, MAX_ADULTS));
+                  }}
+                  className="w-full rounded-md border border-gray-300 px-3 py-2 text-center text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  aria-invalid={Boolean(errors.adults)}
+                  aria-describedby={errors.adults ? "adults-error" : undefined}
+                />
+                <button
+                  type="button"
+                  onClick={() => setAdults((a) => clampInt(a + 1, MIN_ADULTS, MAX_ADULTS))}
+                  disabled={isSearching || adults >= MAX_ADULTS}
+                  aria-label="Increase adults"
+                  className="flex w-11 items-center justify-center rounded-md border border-gray-300 bg-white px-2 py-2 text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+                >
+                  +
+                </button>
+              </div>
+              {errors.adults && (
+                <p id="adults-error" className="mt-1 text-sm text-red-600" role="alert">
+                  {errors.adults}
+                </p>
+              )}
+            </div>
+
+            <div>
+              <label htmlFor="children" className="mb-1 block text-sm font-medium text-gray-700">
+                Children
+              </label>
+              <div className="flex items-stretch gap-2">
+                <button
+                  type="button"
+                  onClick={() => setChildren((c) => clampInt(c - 1, MIN_CHILDREN, MAX_CHILDREN))}
+                  disabled={isSearching || children <= MIN_CHILDREN}
+                  aria-label="Decrease children"
+                  className="flex w-11 items-center justify-center rounded-md border border-gray-300 bg-white px-2 py-2 text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+                >
+                  −
+                </button>
+                <input
+                  id="children"
+                  inputMode="numeric"
+                  type="number"
+                  min={MIN_CHILDREN}
+                  max={MAX_CHILDREN}
+                  step={1}
+                  value={children}
+                  onChange={(e) => {
+                    const nextRaw = Number.parseInt(e.target.value, 10);
+                    setChildren(Number.isNaN(nextRaw) ? MIN_CHILDREN : clampInt(nextRaw, MIN_CHILDREN, MAX_CHILDREN));
+                  }}
+                  className="w-full rounded-md border border-gray-300 px-3 py-2 text-center text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  aria-invalid={Boolean(errors.children)}
+                  aria-describedby={errors.children ? "children-error" : undefined}
+                />
+                <button
+                  type="button"
+                  onClick={() => setChildren((c) => clampInt(c + 1, MIN_CHILDREN, MAX_CHILDREN))}
+                  disabled={isSearching || children >= MAX_CHILDREN}
+                  aria-label="Increase children"
+                  className="flex w-11 items-center justify-center rounded-md border border-gray-300 bg-white px-2 py-2 text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+                >
+                  +
+                </button>
+              </div>
+              {errors.children && (
+                <p id="children-error" className="mt-1 text-sm text-red-600" role="alert">
+                  {errors.children}
+                </p>
+              )}
+            </div>
+
+            <div>
+              <label htmlFor="rooms" className="mb-1 block text-sm font-medium text-gray-700">
+                Rooms
+              </label>
+              <div className="flex items-stretch gap-2">
+                <button
+                  type="button"
+                  onClick={() => setRooms((r) => clampInt(r - 1, MIN_ROOMS, MAX_ROOMS))}
+                  disabled={isSearching || rooms <= MIN_ROOMS}
+                  aria-label="Decrease rooms"
+                  className="flex w-11 items-center justify-center rounded-md border border-gray-300 bg-white px-2 py-2 text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+                >
+                  −
+                </button>
+                <input
+                  id="rooms"
+                  inputMode="numeric"
+                  type="number"
+                  min={MIN_ROOMS}
+                  max={MAX_ROOMS}
+                  step={1}
+                  value={rooms}
+                  onChange={(e) => {
+                    const nextRaw = Number.parseInt(e.target.value, 10);
+                    setRooms(Number.isNaN(nextRaw) ? MIN_ROOMS : clampInt(nextRaw, MIN_ROOMS, MAX_ROOMS));
+                  }}
+                  className="w-full rounded-md border border-gray-300 px-3 py-2 text-center text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  aria-invalid={Boolean(errors.rooms)}
+                  aria-describedby={errors.rooms ? "rooms-error" : undefined}
+                />
+                <button
+                  type="button"
+                  onClick={() => setRooms((r) => clampInt(r + 1, MIN_ROOMS, MAX_ROOMS))}
+                  disabled={isSearching || rooms >= MAX_ROOMS}
+                  aria-label="Increase rooms"
+                  className="flex w-11 items-center justify-center rounded-md border border-gray-300 bg-white px-2 py-2 text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+                >
+                  +
+                </button>
+              </div>
+              {errors.rooms && (
+                <p id="rooms-error" className="mt-1 text-sm text-red-600" role="alert">
+                  {errors.rooms}
+                </p>
+              )}
+            </div>
+          </div>
         </div>
       </div>
       <button
