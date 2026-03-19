@@ -79,6 +79,36 @@ export function BookingForm({ hotel, searchParams }: BookingFormProps) {
         };
         saveBookingToSession(booking);
         saveBookingToHistory(booking);
+
+        // Send confirmation email (non-blocking: navigate even if email fails)
+        try {
+          const emailRes = await fetch("/api/send-confirmation", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              hotelName: hotel.name,
+              checkIn: searchParams.checkIn,
+              checkOut: searchParams.checkOut,
+              guests: {
+                adults: searchParams.adults,
+                children: searchParams.children,
+                rooms: searchParams.rooms,
+              },
+              userName: name.trim(),
+              email: email.trim(),
+            }),
+          });
+          const emailBody = (await emailRes.json().catch(() => ({}))) as {
+            success?: boolean;
+            error?: string;
+          };
+          if (!emailRes.ok || !emailBody.success) {
+            console.warn("Confirmation email not sent:", emailRes.status, emailBody.error ?? emailBody);
+          }
+        } catch (emailErr) {
+          console.warn("Failed to send confirmation email", emailErr);
+        }
+
         router.push("/confirmation");
       } catch (err) {
         console.error(err);

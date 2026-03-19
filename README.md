@@ -11,6 +11,23 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
+## Environment variables
+
+Create a `.env.local` file in the project root and set:
+
+```bash
+OPENAI_API_KEY=your_openai_api_key_here
+RESEND_API_KEY=your_resend_api_key_here
+RESEND_FROM_EMAIL=Hotel Booking <booking@yourdomain.com>
+```
+
+You can copy values from `env.example`.
+
+Notes:
+- On Vercel, add env vars in **Project Settings -> Environment Variables**.
+- `RESEND_FROM_EMAIL` is optional for initial testing; if omitted, the API uses `Hotel Booking <onboarding@resend.dev>`.
+- For production, set `RESEND_FROM_EMAIL` to a verified sender/domain in Resend.
+
 ## Build
 
 ```bash
